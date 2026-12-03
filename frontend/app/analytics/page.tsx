@@ -1,0 +1,8 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, ChartNoAxesCombined } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { api, DEMO_USER } from "@/lib/api";
+type Day={date:string;calories:number};
+export default function Analytics(){const [data,setData]=useState<Day[]>([]);useEffect(()=>{api<Day[]>(`/analytics/weekly?user_id=${DEMO_USER}`).then(setData).catch(()=>{});},[]);return <div className="space-y-6"><Link href="/" className="inline-flex items-center gap-2 text-sm muted"><ArrowLeft size={16}/> Back to overview</Link><div><p className="text-sm font-medium text-brand-700">YOUR PROGRESS</p><h1 className="mt-1 text-3xl font-bold">Nutrition insights</h1><p className="mt-2 text-sm muted">A simple view of your logged calorie history.</p></div><div className="card p-6"><div className="mb-5 flex items-center gap-2"><ChartNoAxesCombined className="text-brand-600"/><h2 className="font-bold">Daily calories logged</h2></div>{data.length?<div className="h-72 w-full"><ResponsiveContainer width="100%" height="100%"><BarChart data={data}><CartesianGrid strokeDasharray="3 3" vertical={false}/><XAxis dataKey="date"/><YAxis/><Tooltip/><Bar dataKey="calories" fill="#2eaa68" radius={[7,7,0,0]}/></BarChart></ResponsiveContainer></div>:<div className="rounded-xl bg-[#f7faf7] py-16 text-center"><p className="font-medium">Your chart will appear here</p><p className="mt-1 text-sm muted">Log meals on different days to build your history.</p></div>}</div></div>}

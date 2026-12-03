@@ -1,0 +1,14 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, Bot, Send, Sparkles, User } from "lucide-react";
+import { api, DEMO_USER } from "@/lib/api";
+type Msg={role:"user"|"assistant";text:string};
+const suggestions=["How can I add more protein to my meals?","Suggest a balanced 450 kcal lunch","Explain the difference between BMR and TDEE"];
+export default function Assistant(){const [msgs,setMsgs]=useState<Msg[]>([{role:"assistant",text:"Hi! I'm your NutriTrack assistant. Ask me about calories, macros, balanced meals or healthy habits. 🌿"}]);const [q,setQ]=useState(""),[busy,setBusy]=useState(false);
+ async function send(value=q){if(!value.trim()||busy)return;setMsgs(m=>[...m,{role:"user",text:value}]);setQ("");setBusy(true);try{const r=await api<{answer:string}>("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:value,user_id:DEMO_USER})});setMsgs(m=>[...m,{role:"assistant",text:r.answer}]);}catch(e){setMsgs(m=>[...m,{role:"assistant",text:(e as Error).message}]);}finally{setBusy(false)}}
+ return <div className="mx-auto flex h-[calc(100vh-5rem)] max-w-3xl flex-col gap-5"><div><Link href="/" className="inline-flex items-center gap-2 text-sm muted"><ArrowLeft size={16}/> Back to overview</Link><p className="mt-5 text-sm font-medium text-brand-700">YOUR NUTRITION COMPANION</p><h1 className="mt-1 text-3xl font-bold">Ask Nutri AI</h1><p className="mt-2 text-sm muted">Friendly guidance for everyday nutrition questions.</p></div>
+ <div className="card flex min-h-0 flex-1 flex-col p-4 sm:p-6"><div className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">{msgs.map((m,i)=><div key={i} className={`flex gap-3 ${m.role==="user"?"justify-end":""}`}>{m.role==="assistant"&&<span className="h-8 w-8 shrink-0 rounded-xl bg-brand-100 p-2 text-brand-700"><Bot size={16}/></span>}<div className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-6 ${m.role==="user"?"bg-brand-600 text-white":"bg-[#f3f7f3]"}`}>{m.text}</div>{m.role==="user"&&<span className="h-8 w-8 shrink-0 rounded-xl bg-gray-100 p-2"><User size={16}/></span>}</div>)}{busy&&<p className="text-sm muted">Nutri AI is thinking…</p>}</div>
+ {msgs.length===1&&<div className="my-3 flex flex-wrap gap-2">{suggestions.map(s=><button key={s} onClick={()=>send(s)} className="rounded-full border border-[#dce8de] px-3 py-2 text-xs text-[#54715e] hover:bg-brand-50">{s}</button>)}</div>}
+ <form className="mt-4 flex gap-2 border-t border-[#edf1ed] pt-4" onSubmit={e=>{e.preventDefault();send()}}><input className="field" placeholder="Ask about nutrition…" value={q} onChange={e=>setQ(e.target.value)}/><button disabled={!q.trim()||busy} className="btn"><Send size={17}/></button></form><p className="mt-2 text-center text-[11px] muted">AI can make mistakes. Not a substitute for professional medical advice.</p></div></div>
+}
